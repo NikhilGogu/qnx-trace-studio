@@ -505,7 +505,7 @@ largest p99 change:
 
 server priority while handling each client's request (share of the server's
   running time, changes of 1 point or more):
-  ts_psrv/psrv-rx for ts_pload/hi: before prio 10 100% | after prio 30 100%
+  ts_psrv/psrv-rx for ts_pload/hi: before prio 10 ...% | after prio 30 ...%
 Target timings omitted. Run the example locally for full output.
 ```
 
