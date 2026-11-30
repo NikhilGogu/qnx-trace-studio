@@ -119,7 +119,7 @@ export TARGET=$(mkqnximage --getip)
 ssh root@$TARGET uname -a
 ```
 
-The first time, ssh shows the target's host key fingerprint and asks whether to continue connecting: type `yes`. While the target is still booting this can take about 15 seconds. If `TARGET` is empty or ssh cannot connect, wait a few seconds and run both lines again.
+The first time, ssh shows the target's host key fingerprint and asks whether to continue connecting: type `yes`. While the target is still booting this can take a while. If `TARGET` is empty or ssh cannot connect, wait and run both lines again.
 
 ```text
 QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
@@ -352,7 +352,7 @@ Time values are hidden in these screenshots.
 
 ### hi's request and its arrow
 
-Below the CPU tracks, expand the `ts_pload` and `ts_psrv` process groups by clicking their names. Each thread has a slice track and three child tracks: `QNX state`, `QNX priority` and `critical path`. On hi's slice track, click a `MsgSend -> ts_psrv` slice. The panel at the bottom shows its arguments, among them `txn` (trace-studio's number for this exchange), `client_qnx_prio` 30, `outcome` and `latency_us`, and an arrow joins the slice to psrv-rx's handling of hi's request:
+Below the CPU tracks, expand the `ts_pload` and `ts_psrv` process groups by clicking their names. Each thread has a slice track and up to three child tracks: `QNX state`, `QNX priority` (only for a thread whose priority changes during the trace) and `critical path`. On hi's slice track, click a `MsgSend -> ts_psrv` slice. The panel at the bottom shows its arguments, among them `txn` (trace-studio's number for this exchange), `client_qnx_prio` 30, `outcome` and `latency_us`, and an arrow joins the slice to psrv-rx's handling of hi's request:
 
 ![hi's MsgSend selected: its arrow lands on psrv-rx's handling of hi's request, which starts only after psrv-rx finishes lo's request](img/hi_msgsend_flow.png)
 
@@ -366,7 +366,7 @@ Now read the child tracks over the same period:
 
 * hi's `QNX state` is `SEND` for the whole wait: hi is blocked in `MsgSend()` and the server has not received its message yet.
 * psrv-rx's `QNX state` is `READY` while the hog's state is `RUNNING`: psrv-rx could run, but CPU 0 is taken.
-* psrv-rx's `QNX priority` stays at 10 the whole time, although a priority 30 thread is waiting for it.
+* psrv-rx has no `QNX priority` track here, because its priority never changes. Click one of its `QNX state` slices: the `qnx_prio` argument is 10 the whole time, although a priority 30 thread is waiting for it.
 * hi's `critical path` track splits its wait into segments, such as `psrv-rx READY (10), CPU: hog (20)`.
 
 These states come from the kernel's own thread state events. Perfetto's built-in thread state view maps them to Linux states (blocked states become "Sleeping"), so read the `QNX state` tracks.

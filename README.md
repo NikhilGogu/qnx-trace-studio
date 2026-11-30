@@ -64,14 +64,14 @@ Step 1 reports that 20 of 20 `hi` requests missed the deadline and lists 20 susp
 
 Step 2 shows 0 of 20 misses and no inversions once the channel inherits the client's priority.
 
-To see every checked-in capture on one page, with a button that opens each in Perfetto:
+To build a page with a button that opens each capture in Perfetto, run the script below. The page covers 11 of the 13 checked-in captures. The two thread-pool captures in `tests/data/run6` are not on it.
 
 ```
 venv/bin/python tools/build_examples.py --out site --with-timing
 python3 -m http.server -d site 8000        # then open http://127.0.0.1:8000
 ```
 
-Without `--with-timing` the page replaces every measured time with "[timing withheld]". That is the version `.github/workflows/pages.yml` publishes, because the QNX licence does not allow publishing performance results without approval.
+Without `--with-timing` the page replaces every measured time with "[timing withheld]", because the QNX licence does not allow publishing performance results without approval. There is no hosted copy of the page, so build it locally. `.github/workflows/pages.yml` is a manual workflow for publishing it once GitHub Pages is enabled.
 
 The fixed-priority channel in steps 1 to 4 is a controlled demo: the workload turns inheritance off on purpose. Step 5 shows a different case. A mutex created with `PTHREAD_PRIO_NONE` is held by a low-priority thread that waits on another server, and the critical path follows the chain from hi's server thread to the mutex owner and into the owner's own request, where a medium-priority hog holds the CPU (output under [Mutex owner chains](#mutex-owner-chains)). The inversion rule follows the same chain, so `tracestudio check tests/data/run4/mutex_chain_nopi.kev.gz --no-inversions --client ts_mutex/hi` fails and names the mutex owner and the hog, while the same gate passes on `mutex_chain_hog`, where the mutex has priority inheritance. Thread-pool servers are covered by the inversion rule too. `tests/data/run6` contains QNX captures of the fixed-priority and inheritance-enabled thread-pool scenarios. Synthetic tests cover additional cases (see [Limitations](#limitations)).
 
@@ -80,7 +80,7 @@ The fixed-priority channel in steps 1 to 4 is a controlled demo: the workload tu
 | criterion | where to look |
 |---|---|
 | Technological implementation | Its own `.kev` parser ([tracestudio/kev.py](tracestudio/kev.py)), checked event by event against the SDP's `traceprinter` ([docs/VALIDATION.md](docs/VALIDATION.md)). The message-passing model in [tracestudio/model.py](tracestudio/model.py). 132 tests in [tests/](tests), run by [CI](.github/workflows/test.yml) on Python 3.10 and 3.12 |
-| Design | The quickstart above runs on the checked-in captures without QNX. `check` gives an exit status and JUnit XML, and [action.yml](action.yml) runs it as a GitHub Action. `open` loads a trace in Perfetto with the right tracks pinned. [tools/build_examples.py](tools/build_examples.py) builds a page with every capture. [docs/JSON.md](docs/JSON.md) documents the JSON output |
+| Design | The quickstart above runs on the checked-in captures without QNX. `check` gives an exit status and JUnit XML, and [action.yml](action.yml) runs it as a GitHub Action. `open` loads a trace in Perfetto with the right tracks pinned. [tools/build_examples.py](tools/build_examples.py) builds a page with 11 of the 13 captures. [docs/JSON.md](docs/JSON.md) documents the JSON output |
 | Potential impact | Timing budgets and "no suspected inversion" as a CI gate for QNX message passing. The mutex owner chain in quickstart step 5. Verdicts for multi-threaded servers |
 | Innovation | Verdicts that carry their evidence, and "insufficient evidence" with reasons when the trace cannot support one. A critical path that crosses processes and follows mutex owners ([What trace-studio adds](#what-trace-studio-adds)). Perfetto SQL examples in [docs/sql](docs/sql). An agent skill in [skills/trace-studio](skills/trace-studio/SKILL.md) |
 
@@ -335,7 +335,7 @@ tracestudio check prio_fixed.kev --deadline hi@ts_psrv=5000 --no-inversions --cl
 
 ```
 - uses: actions/checkout@v4
-- uses: NikhilGogu/qnx-trace-studio@main     # no release tag includes action.yml yet, so this uses the main branch
+- uses: NikhilGogu/qnx-trace-studio@main     # or pin @v0.4.0: that release tag includes action.yml
   with:
     trace: traces/prio_fixed.kev.gz
     args: --deadline hi@ts_psrv=5000 --no-inversions --client ts_pload/
@@ -387,6 +387,8 @@ wrote ~/work/ts-ci/prio_fixed/prio_fixed.junit.xml
 exit 1
 Target timings omitted. Run the example locally for full output.
 ```
+
+The count of requests with insufficient evidence can differ from run to run. A second run of this command on another machine reported 1: a request from ts_pload's main thread to procnto that was handed off inside procnto. The gate failed in both runs, as it should for `prio_fixed`.
 
 The passing run (priority inheritance):
 
