@@ -47,23 +47,22 @@ These are the numbers of the "after" columns in docs/VALIDATION.md, one for one.
 
 ## A QNX service under load: devb-eide (evening)
 
-The setup is a configuration regression that any integrator can make: application threads placed above the disk driver's processing priority. On a fresh target, `pidin` shows devb-eide's threads 2 and 4 at priority 21, receiving the two IDE interrupts as pulses at priority 21 (`pidin -p devb-eide irqs`: `=PULSE ...:21`), and its resource-manager threads at priority 10. Each capture: `tracelogger -w -k 32 -b 128 -s 4` writing to /dev/shmem; two busy loops with `SCHED_FIFO`, one pinned to each CPU, for 2 s; `on -p 30 dd if=/dev/hd0 of=/dev/null bs=64k count=32 skip=N` with a new offset each time; the capture script itself at priority 40. Six captures in turn, with the loops at 20, 22, 20, 22, 20, 22.
+The setup is a configuration regression that any integrator can make: application threads placed above the disk driver's processing priority. QNX documents that priority: devb-eide's `priority=prio` option sets "the priority of the processing thread. The default is 21" (QNX OS 8.0 Utilities Reference, devb-eide, Options). On a fresh target, `pidin -p devb-eide irqs` shows the two IDE interrupts delivered as pulses at priority 21.
+
+Each capture: the guest booted fresh, so the cache starts the same every time; `tracelogger -w -k 32 -b 128 -s 4` writing to /dev/shmem; two busy loops with `SCHED_FIFO`, one pinned to each CPU, for 2 s; `on -p 30 dd if=/dev/hd0 of=/dev/null bs=64k count=32 skip=1200`, the same device, size and offset every time; the capture script itself at priority 40. Nine captures: the loops at 20, 22, 20, 22, 20, 22; then, with the image rebuilt so that devb-eide starts with `eide priority=25`, three more with the loops left at 22.
 
 The prediction, written down before the first capture: dd held up by devb-eide's `eide_driver_thread` at 21, ready while the loops at 22 hold both CPUs; nothing of the kind with the loops at 20.
 
-| | loops at 20 (3 captures) | loops at 22 (3 captures) |
-|---|---|---|
-| `tracestudio info` | wide mode, no losses, 0 dropped events | the same |
-| dd | 32 records in, 32 out | 32 records in, 32 out; in each capture one request to devb-eide waited until the loops ended |
-| `tracestudio check X.kev --max-latency dd/@devb-eide=100000` | exit 0 in 3 of 3 (0 of 106 requests over) | exit 1 in 3 of 3 (1 of 105 over) |
-| `tracestudio check X.kev --no-inversions --client dd` | exit 0 in 3 of 3 | exit 0 in 2 of 3; exit 1 in 1 of 3, for 2 requests to procnto with insufficient evidence |
-| suspected inversions for dd | 0 | 0 |
-| critical path of the slowest request (`analyze --slowest 1`) | | `devb-eide/fsys_resmgr blocked in SEM` for almost all of it |
-| `traceprinter` | devb-eide thread 2 runs as soon as it is ready | devb-eide thread 2 ready at priority 21 from the disk interrupt until the loops end; the two loops at 22 hold CPU 0 and CPU 1 meanwhile |
+| | loops at 20 (3 captures) | loops at 22 (3 captures) | loops at 22, devb-eide with `priority=25` (3 captures) |
+|---|---|---|---|
+| `tracestudio info` | wide mode, no losses, 0 dropped events | the same | the same |
+| dd | 32 records in, 32 out | 32 records in, 32 out; in each capture one request to devb-eide waited until the loops ended | 32 records in, 32 out |
+| `tracestudio check X.kev --max-latency dd/@devb-eide=100000` | exit 0 in 3 of 3 (0 of 106 requests over) | exit 1 in 3 of 3 (1 of 105 over) | exit 0 in 3 of 3 (0 of 106 over) |
+| suspected inversions for dd | 0 | 0 | 0 |
 
-`tracestudio diff` of a control and a regression capture puts `dd/tid1@30 -> devb-eide` first under "largest p99 change", with 0 suspected inversions on both sides.
+`traceprinter` shows the whole chain in each of the three regression captures, by thread id: dd, at priority 30, REPLY-blocked on devb-eide; devb-eide's request thread (thread 14, 15 or 16) receives the read at 30, sends a pulse at priority 21 that makes thread 2 READY, and waits on a semaphore; thread 2 stays READY at 21 while the two loops at 22 run on CPU 0 and CPU 1, runs when they end, handles the disk interrupt and posts the same semaphore address; the request thread replies and dd is READY again. In the controls thread 2 runs as soon as it is ready; with `priority=25` the pulses carry priority 25 and thread 2 runs above the loops.
 
-The prediction held in the raw events, and a latency budget catches the regression in 3 of 3 and passes the controls before and after it. The inversion analysis names no cause: devb-eide's request thread waits on a semaphore, the trace gives a semaphore no owner, and so the analysis cannot tell which thread would post it. The thread that would, `eide_driver_thread` at 21, is in the trace, and traceprinter shows it ready for the whole wait, but no verdict names it.
+Trace Studio's latency gate catches the regression in 3 of 3 and passes both fixes in 3 of 3 each. Its inversion analysis names no cause: it shows the request thread blocked on a semaphore and does not follow the pulse and the semaphore to thread 2. The trace holds that step; the analysis does not make it.
 
 io-sock, with the same loops and `on -p 30 ping -c 3 <host>` in place of dd (3 captures each way): every ping was answered, the loops at 22 did not hold ping up, and its requests to io-sock stayed short in all six captures. There was no wait for the analysis to explain.
 
@@ -109,4 +108,4 @@ Along the way: `analyze` named 20 of 20 requests to ts_psrv over the deadline an
 
 - The codelab's lab directory and target had names of their own; the host-key question at the first `ssh` was answered yes.
 - Seeded set: round 3's `pool_long_fixed` taken twice, as above.
-- devb-eide: a first set of six captures ran the capture script at priority 10, so the loops kept the script from starting dd until they ended, in both settings; those six are not counted. The six above ran the script at priority 40.
+- devb-eide: two earlier sets are not counted. In the first, the capture script ran at priority 10, so the loops kept it from starting dd until they ended. In the second, each capture read a new offset with no reboot between captures; its gate results were the same.
