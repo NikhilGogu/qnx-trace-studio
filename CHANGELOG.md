@@ -15,6 +15,14 @@
 - `docs/sql`: example Perfetto SQL queries, run by the tests on converted captures.
 - README: a quickstart that runs on the checked-in captures without QNX, a mutex owner chain example, a comparison with the System Profiler, and a table of what trace-studio adds with the code and tests behind each row.
 - Tests run on Python 3.10 and 3.12 in CI, with the `check` gate and the action self-test.
+- Fixed (#6): a pulse was dropped when a second receiver blocked on the same channel before the first one ran, so `validate` failed a healthy capture. An event that one CPU wrote into the other CPU's buffer was placed too late.
+- Fixed (#6): `convert` crashed on a thread event with a negative pid and on an event placed before cycle 0. It now exits 1 with a message. A trace header without `TRACE_CPU_NUM` is now an error.
+- Workload (#6): `ts_pool`, a thread-pool server, with the `pool_fixed` and `pool_inherit` scenarios. Their captures are in `tests/data/run6`.
+- `tools/seeded_regressions.py` (#7): plants ten scheduling bugs in healthy workloads and compares `check` with a deadline-only gate. `tools/loss_injection.py` damages the checked-in captures and compares each copy with its original.
+- Fixed (#7): an exchange could be linked to a reply past the end of a cut trace or past a lost buffer, so a request could get a wrong link. Such exchanges are no longer trusted and get no link. Fewer exchanges are trusted as a result.
+- Fixed (#9): in cases where the trace does not support a verdict, the tool now reports "insufficient evidence" instead of a firm answer. This covers a request with no client SEND or REPLY state, time while the server waits in RECEIVE, a nested request with an ambiguous parent, and a trace with QVM events.
+- Fixed (#9): a receive whose send is not in the trace drops the run mask. A mutex owner is confirmed only from an unlock exit that has its entry. The sender and value of a pulse are used only when the trace ties the receive to the send.
+- Fixed (#9): the critical path of a request with no receive exit no longer raises. `check --deadline X --min-requests 0` gives a result when no request matches. `convert` refuses to write onto its own input file.
 
 ## 0.3.1
 
