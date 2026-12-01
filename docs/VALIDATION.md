@@ -132,6 +132,8 @@ python3 tools/validate_all.py <folder> --out board-summary.txt
 
 17 captures in 7 repositories are described by their authors as healthy or fixed, with no priority inversion. `tracestudio analyze` with its defaults, at commit `15ebeb3`, named a suspected inversion in none of them. In 7 of them it reported requests with insufficient evidence, each with its reason.
 
+In `traces-real/trace-1cpu-pi.kev`, "pi" stands for priority inheritance, as that project's README says; its pair without inheritance is `trace-1cpu-nopi.kev`. The header of that capture names QNX 8.0.0 on x86pc, so it is not one of the board captures above.
+
 | Repository | Path | SHA-256 | Where the authors say so | Suspected inversions | Requests with insufficient evidence |
 |---|---|---|---|---|---|
 | adityareddy-dev/qnx-deadline-debugger | `captures/fixed.kev` | `fc713f1004b565ca64206f5c06553a9a48e3733ec60e223050a30a76e60b09d4` | README | 0 | 0 |
