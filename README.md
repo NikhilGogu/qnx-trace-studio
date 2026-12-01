@@ -6,7 +6,7 @@ A deadline check flags a late request. Trace Studio reads the QNX kernel trace a
 
 QNX OS 8.0 | target: QEMU images built with `mkqnximage` (x86_64 under KVM, aarch64le under QEMU virt) | toolchain: QNX SDP 8.0 (`qcc`, `tracelogger`, `traceprinter`); the host tool needs Python 3.10 or newer
 
-On our planted scheduling bugs, both checks flagged all 30 bug captures. The deadline-only check named no cause. Trace Studio named the planted cause in all 30. Its strict gate also failed 1 of 21 healthy captures for insufficient evidence. This is a comparison with a deadline-only gate on bugs we planted, not a comparison with another trace analyser.
+On our planted scheduling bugs, in two runs on two machines (60 bug captures, 42 healthy ones), both gates failed every bug capture and the deadline-only gate named no cause. Trace Studio named the planted cause in 58 of 60. Its strict gate failed 3 of 42 healthy captures: 2 for insufficient evidence, 1 for a real deadline miss that the deadline-only gate failed too. This is a comparison with a deadline-only gate on bugs we planted, not a comparison with another trace analyser.
 
 | 51 captures on QNX OS 8.0 | Deadline-only gate | Trace Studio `check` |
 |---|---|---|
@@ -200,7 +200,6 @@ With priority inheritance (`prio_inherit`), psrv-rx's QNX priority rises from 10
 Resource-manager traffic (`rm_small`): `cat`'s `MsgSend _IO_READ (candidate) -> devb-eide` with its arrow to devb-eide's `fsys_resmgr` thread, and its arguments (`path_candidate` is the path the coid was probably opened with).
 
 ![_IO_READ slices](docs/img/io_read.png)
-![_IO_READ arguments](docs/img/io_read_details.png)
 
 ## Open in Perfetto with one command
 
@@ -451,7 +450,7 @@ Without `--client`, the same passing capture failed `--no-inversions`: one reque
 - Checked-in captures, reproducible from this repository: on the 13 captures in `tests/data`, `tools/validate_all.py` finds 369,402 events identical to `traceprinter` and 1,097,066 argument values compared with 0 mismatches. 11 of the 13 are among the 20 build-box captures, and `tests/data/run6` adds the two thread-pool captures taken later. The test suite runs on all 13 and converts and loads each one in TraceProcessor.
 - Build-box captures, reported separately and not reproducible from the repository: the 17 x86_64 captures matched on 739,841 events and 2,428,184 compared argument values, and the 3 aarch64le captures on 158,352 events and 487,334 values, with 0 mismatches in both.
 - `venv/bin/python tests/test_tracestudio.py` runs 132 tests: 83 on synthetic slot streams, with a counterexample for each defect found in code review, 30 on the checked-in captures, among them one that runs the quickstart commands above, and 19 on fixes made after review.
-- Seeded regressions on a QNX 8.0 target ([details](docs/VALIDATION.md#seeded-scheduling-regressions-qnx-target)): 10 planted scheduling bugs and 7 healthy controls, 3 captures each. A deadline-only gate failed all 30 bug captures and named no cause. trace-studio failed all 30 and named the expected cause in 30. It failed 1 of 21 control captures, where the gate allows no request with insufficient evidence. The seeded comparison used one x86_64 QNX 8.0 guest under QEMU. The repository also includes an aarch64le QEMU capture. No physical board is claimed.
+- Seeded regressions on a QNX 8.0 target ([details](docs/VALIDATION.md#seeded-scheduling-regressions-qnx-target)): 10 planted scheduling bugs and 7 healthy controls, 3 captures each. In the first run (18 Nov 2026) a deadline-only gate failed all 30 bug captures and named no cause. trace-studio failed all 30 and named the expected cause in 30. It failed 1 of 21 control captures, where the gate allows no request with insufficient evidence. A second run on a second machine (30 Nov 2026, [record](docs/runs/2026-11-30-second-machine.md)) named the expected cause in 28 of 30 and failed 2 of 21 control captures: 1 for insufficient evidence, 1 for a real deadline miss that the deadline-only gate failed too. Each run used one x86_64 QNX 8.0 guest under QEMU. The repository also includes an aarch64le QEMU capture. No physical board is claimed.
 - Loss injection on the checked-in captures ([details](docs/VALIDATION.md#loss-injection-host-only)): 1,203 damaged copies. Every copy with visible damage reported loss and failed `check`. No wrong or missed inversion and no wrong mutex owner. No wrong link among the 793,417 exchanges still called trustworthy (144 before the end-of-trace fix).
 
 ## Limitations
