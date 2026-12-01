@@ -344,7 +344,7 @@ Open [ui.perfetto.dev](https://ui.perfetto.dev), click **Open trace file** in th
 
 ### CPU 0
 
-At the top, **CPU 0 Scheduling** shows which thread ran on CPU 0. The workload is the dense half second of activity about two seconds into the trace: its 20 periods. Zoom in on one 25 ms period: the long `ts_pload` slice is the hog, and the short `ts_psrv` slices before and after it are psrv-rx. In that period CPU 1 is nearly idle, because every thread of the workload is pinned to CPU 0.
+At the top, **CPU 0 Scheduling** shows which thread ran on CPU 0. The workload is the dense block of activity after the quiet start of the trace: its 20 periods. Zoom in on one 25 ms period: the long `ts_pload` slice is the hog, and the short `ts_psrv` slices before and after it are psrv-rx. In that period CPU 1 is nearly idle, because every thread of the workload is pinned to CPU 0.
 
 ![CPU 0 in one period: the hog holds the CPU while the server waits](img/cpu_tracks.png)
 
