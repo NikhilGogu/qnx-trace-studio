@@ -90,38 +90,13 @@ Forty corrupted copies of `run1/prio_inherit` (random bytes, random 4 KiB blocks
 
 ## Appendix: traces from other public projects
 
-On 30 Nov 2026 we read 137 QNX kernel trace files that 21 other projects publish in their own public repositories. This appendix lists two sets from them: every capture whose header names a board, and every capture that its authors describe as free of priority inversion. None of these files is copied into this repository. Each row gives the repository, the commit we read, the path and the SHA-256 of the file, so that anyone can fetch the same file and check it. The commits:
-
-| Repository | Commit |
-|---|---|
-| [adityareddy-dev/qnx-deadline-debugger](https://github.com/adityareddy-dev/qnx-deadline-debugger) | `2aba5cfec8c91e2820378d87d3bac5eff3d587f4` |
-| [Aschenbath/kevscope](https://github.com/Aschenbath/kevscope) | `a64024ef7d6f823a08df723eb1e6a017caf547b7` |
-| [aumerrr/qnx_med](https://github.com/aumerrr/qnx_med) | `7afc4a06eb469edbc7f2490164255a70fd5716e1` |
-| [chinesepowered/hack-qnx-latencylens](https://github.com/chinesepowered/hack-qnx-latencylens) | `d55afe5cc19af3ac7f6f9b0a02483de5af5d0215` |
-| [jajanb923-netizen/qnx-trace-lens](https://github.com/jajanb923-netizen/qnx-trace-lens) | `e3906f1faf866e257de389c8a4a04b837f3da968` |
-| [Marc-Dvci/rmw_qnx](https://github.com/Marc-Dvci/rmw_qnx) | `ef782629137fc2d2c0ab6d734c8e96555c03747d` |
-| [mevlanayalcin/qtraceguard-qnx8](https://github.com/mevlanayalcin/qtraceguard-qnx8) | `1b54adbbf523754937b02d4f025a3fac6d55c96a` |
-| [ml13c/resiliencelab](https://github.com/ml13c/resiliencelab) | `3cf3eac24decf3e09655b29c4c0de47fadbd4fc2` |
-| [vychopade/qbridge](https://github.com/vychopade/qbridge) | `d1c401e1d3a8ee76801c1f30f2103ee2a71d2366` |
+On 30 Nov 2026 we read 137 QNX kernel trace files that 21 other projects publish in their own public repositories. Two sets from them are summarised here: every capture whose header names a board, and every capture that its authors describe as free of priority inversion. None of these files is copied into this repository, and the list of files we read is not published here.
 
 ### Captures from Raspberry Pi boards, compared with traceprinter
 
-Nine captures from two other projects whose trace headers name QNX 8.0.0 on a Raspberry Pi 4B (one) or a Raspberry Pi 5 (eight), compared with the SDP 8.0 `traceprinter` by `tools/validate_all.py` at commit `15ebeb3` (the parser and the model are the same on main). Every event was identical in timestamp, CPU, class and event, and every compared argument value matched.
+Nine captures from two other projects, whose trace headers name QNX 8.0.0 on a Raspberry Pi 4B (one) or a Raspberry Pi 5 (eight), were compared with the SDP 8.0 `traceprinter` by `tools/validate_all.py` at commit `15ebeb3` (the parser and the model are the same on main). Every event was identical in timestamp, CPU, class and event, and every compared argument value matched: 4,188,006 events and 9,212,213 argument values, 0 mismatches. The largest of the nine captures holds 2,504,353 of the events.
 
-| Repository | Path | SHA-256 | Board | Events identical | Argument values compared | Mismatches |
-|---|---|---|---|---|---|---|
-| aumerrr/qnx_med | `qnx_med_multicore_processing/qnx_med_multicore_processing/results/trace.kev` | `5cd8c69b80bdfcc031ec8e0287f0bb7490e706aa218e2f9cc35705ee74ec3eeb` | Raspberry Pi 4B | 2,504,353 | 4,298,763 | 0 |
-| ml13c/resiliencelab | `traces/2026-11-10-killcheck/probe.kev` | `5c4ccdda599471513bcd5f18496969b697e12d79bdf3e878714f86dbf245ebd0` | Raspberry Pi 5 | 193,339 | 556,969 | 0 |
-| ml13c/resiliencelab | `traces/2026-11-14-demo-precise/baseline.kev.gz` | `4ea6e6d69cebdad0d1b0367e195f26e5225d075deec8adfca5838a7cc028b0c1` | Raspberry Pi 5 | 229,806 | 654,940 | 0 |
-| ml13c/resiliencelab | `traces/2026-11-14-demo-precise/control_fifo.kev.gz` | `91a8d37f0bc3ea83e48200f94e743cb60f20eb2df441e7d27974a5d11c1f3e40` | Raspberry Pi 5 | 211,958 | 614,841 | 0 |
-| ml13c/resiliencelab | `traces/2026-11-14-demo-precise/control_rr.kev.gz` | `754ea9f96f9bce585f78d6284bc71f40356d043248be7c7bbd1c5fbd38839ae0` | Raspberry Pi 5 | 203,383 | 601,054 | 0 |
-| ml13c/resiliencelab | `traces/2026-11-14-demo-precise/defect.kev.gz` | `e55ca463535ab756371fc4ef744c99932018cdd5ef18ea9aa12abbac5418aae6` | Raspberry Pi 5 | 218,185 | 645,518 | 0 |
-| ml13c/resiliencelab | `traces/2026-11-14-demo-precise/defect_cpu0.kev.gz` | `a4fcb2b8c82a8e9905fc2925725d6c6ca46ec978397c8227f497b7e05a87cbb1` | Raspberry Pi 5 | 212,826 | 613,685 | 0 |
-| ml13c/resiliencelab | `traces/2026-11-14-demo-precise/fixed.kev.gz` | `d4349fe6d4eeefb98322001fa9b0c5337601f13e46549ed3360920cae6059096` | Raspberry Pi 5 | 213,272 | 632,345 | 0 |
-| ml13c/resiliencelab | `traces/2026-11-14-demo-precise/fixed_direct.kev.gz` | `e2c197612553df46e8413d8cf66a1e3457fcc813c8cc12d24891edbba30b5fd5` | Raspberry Pi 5 | 200,884 | 594,098 | 0 |
-| **9 captures** | | | | **4,188,006** | **9,212,213** | **0** |
-
-To repeat it, fetch each file at its commit (`https://raw.githubusercontent.com/<repository>/<commit>/<path>`), check it with `sha256sum`, put the nine files in one folder, and run on a host with the QNX SDP:
+To run the same comparison on captures of your own, put them in one folder and run on a host with the QNX SDP:
 
 ```
 source ~/qnx800/qnxsdp-env.sh
@@ -130,28 +105,6 @@ python3 tools/validate_all.py <folder> --out board-summary.txt
 
 ### Captures whose authors state that there is no inversion
 
-17 captures in 7 repositories are described by their authors as healthy or fixed, with no priority inversion. `tracestudio analyze` with its defaults, at commit `15ebeb3`, named a suspected inversion in none of them. In 7 of them it reported requests with insufficient evidence, each with its reason.
+17 captures in 7 other projects are described by their authors as healthy or fixed, with no priority inversion. `tracestudio analyze` with its defaults, at commit `15ebeb3`, named a suspected inversion in none of them. In 7 of them it reported requests with insufficient evidence, each with its reason. One of the 17 names QNX 8.0.0 on x86pc in its header, so it is not one of the board captures above.
 
-In `traces-real/trace-1cpu-pi.kev`, "pi" stands for priority inheritance, as that project's README says; its pair without inheritance is `trace-1cpu-nopi.kev`. The header of that capture names QNX 8.0.0 on x86pc, so it is not one of the board captures above.
-
-| Repository | Path | SHA-256 | Where the authors say so | Suspected inversions | Requests with insufficient evidence |
-|---|---|---|---|---|---|
-| adityareddy-dev/qnx-deadline-debugger | `captures/fixed.kev` | `fc713f1004b565ca64206f5c06553a9a48e3733ec60e223050a30a76e60b09d4` | README | 0 | 0 |
-| adityareddy-dev/qnx-deadline-debugger | `captures/repeat/fixed.kev` | `0d9b7c007711f5b945f4e70aa69097f04bcacc2e276a3cad150a3c9a98f90781` | README | 0 | 0 |
-| Aschenbath/kevscope | `tests/data/inherit.kev` | `5bb1c3f0b68fcfe016cebb7eeaeb4bc2ca3e1b01f5256541fcad898dd0f7056e` | README | 0 | 0 |
-| Aschenbath/kevscope | `tests/data/ipc-inherit.kev` | `4160bb3c3b78ed3b7d6053c2380b74dbf92c93304e6a149081fa68bcaf3233d6` | README | 0 | 0 |
-| Aschenbath/kevscope | `tests/data/mutex-inherit.kev` | `cdd2bbdb197e526beab7ef450902c73216d5bd2db6b31ca08c774458e7b7e62e` | README | 0 | 0 |
-| chinesepowered/hack-qnx-latencylens | `demo/traces/fixed.kev` | `de56cb73529758be4cabd6cdd347e2ff274dc90aa4c29dc835c6aefb379970b3` | README | 0 | 0 |
-| chinesepowered/hack-qnx-latencylens | `samples/traces/baseline.kev` | `0cb4d7414a4c7e3068eb34a7e50ee468039c8c71d1b770744522e58059f1b6d3` | README | 0 | 11 |
-| chinesepowered/hack-qnx-latencylens | `samples/traces/inversion-fixed.kev` | `5fc90df2ace5639db52b12fa5a72e0a486b3d676eb4103f44ae90a3dd8e6da3a` | README | 0 | 2 |
-| jajanb923-netizen/qnx-trace-lens | `traces-real/trace-1cpu-pi.kev` | `ac4dd67ff1763fe884feb6f9407f7c225b0e7dae00f6b6f556b4ffc156faee10` | README | 0 | 1 |
-| Marc-Dvci/rmw_qnx | `results/trace-ros2-20261107-053447/rmw_qnx.kev` | `92bd754ada1a15478dc0f723ff445bea6fb91f3fcf8f232875a5396f6bc2edcd` | README | 0 | 5 |
-| Marc-Dvci/rmw_qnx | `results/trace-ros2-20261107-063419/rmw_qnx.kev` | `ef4bfe387fbd59872b22d5ae25068251d79cce08313f32befcd987e387848d81` | README | 0 | 3 |
-| Marc-Dvci/rmw_qnx | `results/trace-ros2-20261107-080641/rmw_qnx.kev` | `8ac1c664bfd5b5c78019eed91e7f88cc2a5e8c3baa54aa40ee98b5e6326a60fc` | README | 0 | 3 |
-| mevlanayalcin/qtraceguard-qnx8 | `samples/qnx8_live/qnx8_healthy.kev` | `d0bfa60a4c43bb5f1de2349ac8281b8528da318e4c30e9c63ba757c67ba44d01` | README | 0 | 4 |
-| vychopade/qbridge | `examples/traces/msgpass_fixed.kev.gz` | `57e3a19e50ac793fb352053c14e52b9980af62345074b0df01bffae684d82acc` | README | 0 | 0 |
-| vychopade/qbridge | `tests/fixtures/kev/condvar_fixed.kev.gz` | `dfc4da137824f80ae104db8eb71b89dd9e7c23abe02d25f937f49cf531af3ec8` | README | 0 | 0 |
-| vychopade/qbridge | `tests/fixtures/kev/inversion_fixed.kev.gz` | `454948e416d43ed89cd3162138f943ed3dceea43d128d5f3d0511a66c8f81967` | README | 0 | 0 |
-| vychopade/qbridge | `tests/fixtures/kev/msgpass_fixed.kev.gz` | `be308b1639b81997ab91b0a6f3da66f3f92f6ccd4d8c3e00d4548dc7c21e253f` | README | 0 | 0 |
-
-To repeat it, fetch each file as above and run `tracestudio analyze <file>` on it. No QNX SDP is needed for this step.
+`tracestudio analyze <file>` runs on any capture; no QNX SDP is needed for this step.
