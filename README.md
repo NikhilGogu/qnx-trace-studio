@@ -71,7 +71,7 @@ venv/bin/python tools/build_examples.py --out site --with-timing
 python3 -m http.server -d site 8000        # then open http://127.0.0.1:8000
 ```
 
-Without `--with-timing` the page replaces every measured time with "[timing withheld]", because the QNX licence does not allow publishing performance results without approval. There is no hosted copy of the page, so build it locally. `.github/workflows/pages.yml` is a manual workflow for publishing it once GitHub Pages is enabled.
+Without `--with-timing` the page replaces every measured time with "[timing withheld]". There is no hosted copy of the page, so build it locally. `.github/workflows/pages.yml` is a manual workflow for publishing it once GitHub Pages is enabled.
 
 The fixed-priority channel in steps 1 to 4 is a controlled demo: the workload turns inheritance off on purpose. Step 5 shows a different case. A mutex created with `PTHREAD_PRIO_NONE` is held by a low-priority thread that waits on another server, and the critical path follows the chain from hi's server thread to the mutex owner and into the owner's own request, where a medium-priority hog holds the CPU (output under [Mutex owner chains](#mutex-owner-chains)). The inversion rule follows the same chain, so `tracestudio check tests/data/run4/mutex_chain_nopi.kev.gz --no-inversions --client ts_mutex/hi` fails and names the mutex owner and the hog, while the same gate passes on `mutex_chain_hog`, where the mutex has priority inheritance. Thread-pool servers are covered by the inversion rule too. `tests/data/run6` contains QNX captures of the fixed-priority and inheritance-enabled thread-pool scenarios. Synthetic tests cover additional cases (see [Limitations](#limitations)).
 
