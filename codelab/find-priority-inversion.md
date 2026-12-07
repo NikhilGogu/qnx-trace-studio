@@ -5,7 +5,7 @@ categories: qnx, real-time, codelabs
 tags: intermediate
 difficulty: 3
 status: published
-authors: Nikhil Reddy Gogu, Yashaswin Puranik
+authors: Nikhil Reddy Gogu, Yashaswin Sharma Puranik
 feedback_link: https://github.com/NikhilGogu/qnx-trace-studio/issues
 
 
