@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.1
+
+The code is that of 0.4.0. This release adds the run records and documents written since then.
+
+- `docs/RUNS.md`: every run with a record in this repository, newest first, with commit, machine, commands and counts. `docs/runs/2026-11-30-second-machine.md` holds the two runs of 30 Nov 2026 on a second machine.
+- Seeded scheduling regressions in two runs on two machines, in the README and `docs/VALIDATION.md`: the planted cause named in 58 of 60 bug captures.
+- `docs/VALIDATION.md`: an appendix on public traces from other projects, compared with traceprinter, and why `trace-1cpu-pi.kev` is not a board capture.
+- README: the examples page is built locally, and the GitHub Action can be pinned to a release tag.
+- Codelab: the Perfetto steps match the tracks that `convert` writes; the authors' names in full.
+
 ## 0.4.0
 
 - Inversions follow the server's blocking chain: a MUTEX wait to the owner, a REPLY wait to the nested server, up to 4 links. `check --no-inversions` now fails on `mutex_chain_nopi` and names the owner and the preempting thread. Links the trace cannot follow are "insufficient evidence" with the link named. Suspected rows gain `held_up`; the `server_*` fields are null when the server itself was never READY with evidence.

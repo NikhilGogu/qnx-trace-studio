@@ -334,7 +334,7 @@ tracestudio check prio_fixed.kev --deadline hi@ts_psrv=5000 --no-inversions --cl
 
 ```
 - uses: actions/checkout@v4
-- uses: NikhilGogu/qnx-trace-studio@main     # or pin @v0.4.0: that release tag includes action.yml
+- uses: NikhilGogu/qnx-trace-studio@main     # or pin @v0.4.1: that release tag includes action.yml
   with:
     trace: traces/prio_fixed.kev.gz
     args: --deadline hi@ts_psrv=5000 --no-inversions --client ts_pload/
